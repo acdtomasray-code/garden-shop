@@ -1,0 +1,35 @@
+# push 到 main 時：建置並部署到 Firebase Hosting 正式網址 https://fowerdemo.web.app
+name: Deploy to Firebase Hosting on merge
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # 也可以在 GitHub 的 Actions 頁面手動執行
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-deploy-live
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOWERDEMO }}
+          channelId: live
+          projectId: fowerdemo
